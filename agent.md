@@ -1,10 +1,16 @@
 # Agent MVP 说明
 
-这份文档说明当前仓库里的 `mvp_agent/` 已经做到了什么、它现在的定位是什么，以及下一步最值得继续补强的方向。
+这份文档说明当前仓库里的 `agent/` 已经做到了什么、它现在的定位是什么，以及下一步最值得继续补强的方向。
+
+当前产品主叙事应收敛为：
+
+**一个会记住你、陪你复盘、帮你接住情绪的本地 AI 伙伴。**
+
+仓库里仍然保留了一些偏 agent runtime 的工程能力，但这些能力当前更适合作为底层实现细节，而不是产品主卖点。
 
 ## 1. 当前这版已经是什么
 
-当前的 `mvp_agent/` 已经不再只是“带 provider 抽象的最小 agent 内核”。
+当前的 `agent/` 已经不再只是“带 provider 抽象的最小 agent 内核”。
 
 它现在已经是一版 **Claude Code 风格的单主 agent CLI v1**，具备下面这些关键能力：
 
@@ -25,11 +31,11 @@
 
 位置：
 
-- `mvp_agent/providers/base.py`
-- `mvp_agent/providers/factory.py`
-- `mvp_agent/providers/gemini_provider.py`
-- `mvp_agent/providers/anthropic_provider.py`
-- `mvp_agent/providers/openai_provider.py`
+- `agent/providers/base.py`
+- `agent/providers/factory.py`
+- `agent/providers/gemini_provider.py`
+- `agent/providers/anthropic_provider.py`
+- `agent/providers/openai_provider.py`
 
 这一层现在做的事情是：
 
@@ -55,7 +61,7 @@
 
 位置：
 
-- `mvp_agent/models.py`
+- `agent/models.py`
 
 当前定义的核心数据结构包括：
 
@@ -77,8 +83,8 @@
 
 位置：
 
-- `mvp_agent/runtime.py`
-- `mvp_agent/loop.py`
+- `agent/runtime.py`
+- `agent/loop.py`
 
 这一层已经不再只是最小 loop，而是一个 session 驱动的主循环。
 
@@ -100,17 +106,19 @@
 
 位置：
 
-- `mvp_agent/tools.py`
+- `agent/tools/registry.py`
+- `agent/tools/handlers.py`
+- `agent/tools/approval.py`
 
 工具层现在已经从简单注册表升级成“工具定义 + 执行策略”两层结构。
 
 当前工具已经覆盖：
 
 - 基础文件与命令：`bash` / `read_file` / `write_file` / `edit_file`
-- 持久任务：`task_create` / `task_get` / `task_update` / `task_list`
-- 长任务：`background_run` / `check_background` / `compact`
-- subagent：`task`
-- worktree：`worktree_create` / `worktree_run` / `worktree_list` / `worktree_keep` / `worktree_remove` / `worktree_events`
+- 陪伴记忆：`memory_save` / `memory_recall` / `memory_list` / `memory_delete`
+- 日记：`journal_write` / `journal_read` / `journal_list`
+- 心情：`mood_log` / `mood_trend`
+- 关系理解：`soul_read` / `soul_update`
 
 当前工具层已经支持：
 
@@ -123,14 +131,14 @@
 审批策略目前是混合模式：
 
 - 只读操作默认放行
-- 写文件、后台命令、worktree 生命周期等需要审批
+- 写文件、非只读命令、会修改用户数据的工具需要审批
 - 明显破坏性命令直接拒绝
 
 ### 2.5 持久任务系统
 
 位置：
 
-- `mvp_agent/tasks.py`
+- `agent/tasks.py`
 
 当前任务系统已经落盘到：
 
@@ -159,7 +167,7 @@
 
 位置：
 
-- `mvp_agent/background.py`
+- `agent/background.py`
 
 当前已经支持：
 
@@ -182,7 +190,7 @@
 
 位置：
 
-- `mvp_agent/runtime.py`
+- `agent/runtime.py`
 
 当前已经实现三层上下文治理：
 
@@ -200,8 +208,8 @@
 
 位置：
 
-- `mvp_agent/runtime.py`
-- `mvp_agent/tools.py`
+- `agent/runtime.py`
+- `agent/tools.py`
 
 当前已经支持通过 `task` 工具起 fresh context 子 agent。
 
@@ -218,7 +226,7 @@
 
 位置：
 
-- `mvp_agent/worktree.py`
+- `agent/worktree.py`
 
 当前 worktree 状态落盘到：
 
@@ -246,7 +254,7 @@
 
 位置：
 
-- `mvp_agent/cli.py`
+- `agent/cli.py`
 
 当前 CLI 已经支持：
 
@@ -271,9 +279,9 @@
 运行方式：
 
 ```bash
-python3 -m mvp_agent --show-tools
+python3 -m agent --show-tools
 # 或
-./claude --show-tools
+./Gouzi --show-tools
 ```
 
 ## 3. 当前这版为什么这样做

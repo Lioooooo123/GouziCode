@@ -225,3 +225,16 @@ test_providers.py
 # Internal analysis artifacts (not learning material)
 analysis/
 analysis_progress.md
+
+# Gouzi runtime/local state
+.gouzi_server_token
+.memory/
+.mood/
+.journal/
+.soul/
+.insights/
+.scheduler/
+.worktrees/
+.DS_Store
+GouziApp/.build/
+GouziApp/.swift-cache/
